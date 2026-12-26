@@ -14,7 +14,7 @@ export const site = {
   // International format, digits only: 27 and then the number without its first 0.
   // Online registration stays closed until this is filled in, because parents also need it
   // to ask for their details to be corrected or deleted.
-  whatsappNumber: null,
+  whatsappNumber: '27818465724',
   venue: null,
 
   start: {
