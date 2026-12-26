@@ -77,6 +77,6 @@ export const site = {
 
   privacy: {
     keepFor: null, // for example 'until the end of the 2027 school year'
-    storedIn: null, // for example 'Google Cloud, Johannesburg'
+    storedIn: 'Google Cloud, Johannesburg',
   },
 };
