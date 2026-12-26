@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // An admin is a signed-in account with a document at admins/{their user ID}.
+    // Those documents can only be made in the Firebase console, never through the website.
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isText(value, max) {
+      return value is string && value.trim().size() > 0 && value.size() <= max;
+    }
+
+    function isValidRegistration(d) {
+      let fields = ['parentName', 'phone', 'learnerName', 'school', 'grade', 'subjects',
+        'tabletInterest', 'note', 'consent', 'consentVersion', 'consentAt', 'createdAt', 'status'];
+      return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+        && isText(d.parentName, 100)
+        && d.phone is string && d.phone.matches('^[+]27[0-9]{9}$')
+        && isText(d.learnerName, 100)
+        && isText(d.school, 120)
+        && d.grade in [11, 12]
+        && d.subjects in ['both', 'maths', 'physical_sciences']
+        && d.tabletInterest is bool
+        && d.note is string && d.note.size() <= 500
+        && d.consent == true
+        && isText(d.consentVersion, 20)
+        && d.consentAt == request.time
+        && d.createdAt == request.time
+        && d.status == 'new';
+    }
+
+    match /registrations/{id} {
+      // Anyone may add a registration. Nobody but an admin can read, list, change or delete one.
+      allow create: if id.matches('^[A-Za-z0-9]{20}$') && isValidRegistration(request.resource.data);
+      allow read, delete: if isAdmin();
+      // An admin can move a registration along, but not rewrite what the parent sent or agreed to.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusChangedAt'])
+        && request.resource.data.status in ['new', 'contacted', 'confirmed', 'declined']
+        && request.resource.data.statusChangedAt == request.time;
+    }
+
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Everything else is closed by default.
+  }
+}
