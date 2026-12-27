@@ -1,3 +1,4 @@
+import { grades } from '../../src/config/site.js';
 import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
@@ -49,6 +50,8 @@ describe('a visitor who is not signed in', () => {
       parentName: 'p'.repeat(LIMITS.parentName), learnerName: 'l'.repeat(LIMITS.learnerName),
       school: 's'.repeat(LIMITS.school), note: 'n'.repeat(NOTE),
     }))));
+  // The same list the form uses, so a grade on the site is never refused by the rules.
+  it.each(grades)('can register for Grade %i', (grade) => assertSucceeds(setDoc(at(visitor, NEW_ID), record({ grade }))));
   it('cannot read one', () => assertFails(getDoc(at(visitor))));
   it('cannot list them', () => assertFails(getDocs(collection(visitor, 'registrations'))));
   it('cannot change one', () => assertFails(updateDoc(at(visitor), { status: 'confirmed', statusChangedAt: serverTimestamp() })));
@@ -83,7 +86,7 @@ describe('an invalid registration is refused', () => {
     ['a long school', { school: 'x'.repeat(LIMITS.school + 1) }],
     ['a long note', { note: 'x'.repeat(NOTE + 1) }],
     ['a bad phone number', { phone: '0820000000' }],
-    ['another grade', { grade: 10 }],
+    ['another grade', { grade: 9 }],
     ['grade as text', { grade: '12' }],
     ['unknown subjects', { subjects: 'history' }],
     ['tablet interest as text', { tabletInterest: 'yes' }],

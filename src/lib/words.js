@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { site } from '../config/site.js';
 
 const en = {
-  h1: 'Maths and Science. Grade 11 and 12.', sub: `Khayelitsha. We start on ${site.start.en}.`, reg: 'Register',
+  h1: 'Maths and Science. Grade 10, 11 and 12.', sub: `Khayelitsha. We start on ${site.start.en}.`, reg: 'Register',
   price: 'What you pay', month: 'every month', join: 'once, to join', tbc: 'to be confirmed',
   s1: '1 subject', s2: '2 subjects', t0: 'No tablet', t1: 'With a tablet',
   tablet: 'Tablet: {0} deposit, then {1} a month for {2} months. Then it is yours.', closed: 'Orders are not open yet. Please do not pay a deposit.',
@@ -26,7 +26,7 @@ const en = {
   loading: 'Loading…', gone: 'This link does not work any more. Ask us for a new one.', offline: 'We could not open this. Check your internet and try again.', retry: 'Try again', isExample: 'This is an example.',
 };
 const xh = {
-  h1: 'IMaths neSayensi. IBanga 11 no-12.', sub: `EKhayelitsha. Siqala ${site.start.xh}.`, reg: 'Bhalisa',
+  h1: 'IMaths neSayensi. IBanga 10, 11 no-12.', sub: `EKhayelitsha. Siqala ${site.start.xh}.`, reg: 'Bhalisa',
   price: 'Uhlawula malini', month: 'ngenyanga', join: 'kanye, xa ujoyina', tbc: 'isaza kuqinisekiswa',
   s1: 'Isifundo esi-1', s2: 'Izifundo ezi-2', t0: 'Ngaphandle kwethebhulethi', t1: 'Nethebhulethi',
   tablet: 'Ithebhulethi: idiphozithi yi-{0}, uze uhlawule i-{1} ngenyanga, iinyanga ezi-{2}. Emva koko yeyakho.', closed: 'Asikazivuli ii-odolo. Nceda ungahlawuli diphozithi okwangoku.',

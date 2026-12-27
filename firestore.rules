@@ -20,7 +20,7 @@ service cloud.firestore {
         && d.phone is string && d.phone.matches('^[+]27[0-9]{9}$')
         && isText(d.learnerName, 100)
         && isText(d.school, 120)
-        && d.grade in [11, 12]
+        && d.grade in [10, 11, 12]
         && d.subjects in ['both', 'maths', 'physical_sciences']
         && d.tabletInterest is bool
         && d.note is string && d.note.size() <= 500

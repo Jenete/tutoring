@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { site } from '../config/site.js';
+import { grades, site } from '../config/site.js';
 import { halves, monthlyFee, rand, tabletOrdersOpen } from '../lib/fees.js';
 import { whatsapp } from '../lib/registration.js';
 import { fill, useLang } from '../lib/words.js';
@@ -56,7 +56,7 @@ export default function App() {
 
         <section className="band pale"><div className="in">
           <h2>{t.when}</h2>
-          <Pick label={t.grade} value={choice.grade} options={[[12, `${t.grade} 12`], [11, `${t.grade} 11`]]} onChange={(grade) => choose({ grade })} />
+          <Pick label={t.grade} value={choice.grade} options={grades.map((g) => [g, `${t.grade} ${g}`])} onChange={(grade) => choose({ grade })} />
           <ul className="week">
             {site.classes[choice.grade].map((c) => (
               <li key={c.day}><strong>{t.days[c.day]}</strong><span>{t[c.subject]}</span><strong>{c.time ?? fill(t.hours, c.hours)}</strong></li>

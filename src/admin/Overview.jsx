@@ -1,5 +1,6 @@
 // Today, money, payments, stats and settings.
 import { useState } from 'react';
+import { grades } from '../config/site.js';
 import { addMonths, dayName, monthName, monthOf, shortDate } from '../lib/dates.js';
 import { rand } from '../lib/fees.js';
 import { invoiceMessage, receiptMessage, reminderMessage } from '../lib/messages.js';
@@ -36,7 +37,7 @@ const Calls = ({ state, now }) => {
 
 export function Today() {
   const { state, now } = useStore();
-  const classes = [12, 11].map((grade) => [grade, classOn(now, grade)]).filter(([, c]) => c);
+  const classes = grades.map((grade) => [grade, classOn(now, grade)]).filter(([, c]) => c);
   const fresh = state.registrations.filter((r) => isOpen(r, state));
   const active = state.learners.filter((l) => l.active).sort(byName);
   const checks = active.map((l) => [l, checkinDue(state, l, now)]).filter(([, d]) => d);

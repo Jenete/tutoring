@@ -48,6 +48,12 @@ export const site = {
       { day: 4, subject: 'both', hours: 2 },
       { day: 6, subject: 'science', time: '12:30 - 14:30' },
     ],
+    // Same days as Grade 11. The Saturday time is not decided.
+    10: [
+      { day: 2, subject: 'maths', hours: 2 },
+      { day: 4, subject: 'both', hours: 2 },
+      { day: 6, subject: 'science', hours: 2 },
+    ],
   },
   classTimesConfirmed: false,
 
@@ -62,3 +68,6 @@ export const site = {
     storedIn: 'Google Cloud, Johannesburg',
   },
 };
+
+// Highest first. firestore.rules has its own list: change both.
+export const grades = [12, 11, 10];

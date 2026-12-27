@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { firebaseReady } from '../config/firebase.js';
-import { site } from '../config/site.js';
+import { grades, site } from '../config/site.js';
 import { LIMITS, registrationMessage, toRecord, validate, whatsapp } from '../lib/registration.js';
 import { Icon, Pick } from '../ui.jsx';
 
@@ -77,7 +77,7 @@ export default function Register({ choice, choose, t }) {
         <form ref={form} className="stack" noValidate onSubmit={submit} onFocus={() => loadSaver().catch(() => {})}>
           {input('learnerName', t.child, { autoComplete: 'off' })}
           {input('school', t.school, { autoComplete: 'off' })}
-          <div><b>{t.gradeIn}</b><Pick label={t.gradeIn} value={choice.grade} options={[[12, `${t.grade} 12`], [11, `${t.grade} 11`]]} onChange={(grade) => choose({ grade })} /></div>
+          <div><b>{t.gradeIn}</b><Pick label={t.gradeIn} value={choice.grade} options={grades.map((g) => [g, `${t.grade} ${g}`])} onChange={(grade) => choose({ grade })} /></div>
           <div><b>{t.subjects}</b><Pick label={t.subjects} value={choice.subjects} options={[['both', t.bothShort], ['maths', t.maths], ['physical_sciences', t.science]]} onChange={(subjects) => choose({ subjects })} /></div>
           <div><b>{t.tabQ}</b><Pick label={t.tabQ} value={choice.tablet} options={[[false, t.no], [true, t.yes]]} onChange={(tablet) => choose({ tablet })} /></div>
           {input('parentName', t.you, { autoComplete: 'name' })}

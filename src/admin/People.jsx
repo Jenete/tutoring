@@ -1,6 +1,6 @@
 // Registrations, learners, classes and check-ins.
-import { useState } from 'react';
-import { site } from '../config/site.js';
+import { Fragment, useState } from 'react';
+import { grades, site } from '../config/site.js';
 import { addMonths, dateName, dayName, monthName, shortDate } from '../lib/dates.js';
 import { rand } from '../lib/fees.js';
 import { FEELING, checkinMessage, invoiceMessage, welcomeMessage } from '../lib/messages.js';
@@ -35,8 +35,7 @@ export function Learners() {
       <Head title="Learners" />
       {!state.learners.length && !state.registrations.length && <p className="lead">Nobody has registered yet.</p>}
       {registrations('New registrations', fresh)}
-      {list('Grade 12', state.learners.filter((l) => l.active && l.grade === 12))}
-      {list('Grade 11', state.learners.filter((l) => l.active && l.grade === 11))}
+      {grades.map((g) => <Fragment key={g}>{list(`Grade ${g}`, state.learners.filter((l) => l.active && l.grade === g))}</Fragment>)}
       {list('Left', state.learners.filter((l) => !l.active))}
       {registrations('Said no to', state.registrations.filter((r) => !fresh.includes(r) && !state.learners.some((l) => l.id === r.id)))}
     </main>
@@ -207,7 +206,7 @@ function Edit({ learner, onDone }) {
       <form className="stack" onSubmit={submit}>
         {input('learnerName', 'Learner', 100)}
         {input('school', 'School', 120)}
-        <div><b>Grade</b><Pick label="Grade" value={form.grade} options={[[12, '12'], [11, '11']]} onChange={(v) => set({ grade: v })} /></div>
+        <div><b>Grade</b><Pick label="Grade" value={form.grade} options={grades.map((g) => [g, `${g}`])} onChange={(v) => set({ grade: v })} /></div>
         <div><b>Subjects, from the next invoice</b><Pick label="Subjects" value={form.subjects} options={[['both', 'Both'], ['maths', 'Maths'], ['physical_sciences', 'Science']]} onChange={(v) => set({ subjects: v })} /></div>
         {input('parentName', 'Parent', 100)}
         {input('phone', 'Phone', 20)}
@@ -224,7 +223,7 @@ export function Classes({ ids: [chosenDate, chosenGrade] }) {
   const { state, now, save } = useStore();
   const { busy, run, problem } = useAction();
   const date = /^\d{4}-\d\d-\d\d$/.test(chosenDate) && chosenDate <= now ? chosenDate : now;
-  const grade = Number(chosenGrade) || (classList(state, date, 12).planned || !classList(state, date, 11).planned ? 12 : 11);
+  const grade = Number(chosenGrade) || (grades.find((g) => classList(state, date, g).planned) ?? grades[0]);
   const { planned, saved, learners, marks } = classList(state, date, grade);
   const [changes, setChanges] = useState({});
   const [done, setDone] = useState(false);
@@ -238,7 +237,7 @@ export function Classes({ ids: [chosenDate, chosenGrade] }) {
     <main>
       <Head title="Attendance" />
       <label>Day<input type="date" max={now} value={date} onChange={(e) => e.target.value && go(`classes/${e.target.value}/${grade}`)} /></label>
-      <Pick label="Grade" value={grade} options={[[12, 'Grade 12'], [11, 'Grade 11']]} onChange={(g) => go(`classes/${date}/${g}`)} />
+      <Pick label="Grade" value={grade} options={grades.map((g) => [g, `Grade ${g}`])} onChange={(g) => go(`classes/${date}/${g}`)} />
       <p className="small">{dayName(date)}. {planned ? 'Tap who is away.' : 'No class is planned. For an extra class, tap who came.'}</p>
       {learners.length === 0 ? <p className="lead">No learners for this class yet.</p> : (
         <>
