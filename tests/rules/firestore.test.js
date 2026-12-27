@@ -7,6 +7,7 @@ import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 import { LIMITS, toRecord } from '../../src/lib/registration.js';
 
 const ID = 'abcdefghij0123456789';
+const NOTE = 500;
 const NEW_ID = 'ABCDEFGHIJ0123456789';
 let env;
 let visitor, stranger, admin;
@@ -15,7 +16,7 @@ let visitor, stranger, admin;
 const record = (change = {}) => ({
   ...toRecord({
     parentName: 'Test Parent', phone: '0820000000', learnerName: 'Test Learner', school: 'Test School',
-    grade: '12', subjects: 'both', tablet: true, note: '', consent: true,
+    grade: 12, subjects: 'both', tablet: true, consent: true,
   }),
   consentAt: serverTimestamp(),
   createdAt: serverTimestamp(),
@@ -46,7 +47,7 @@ describe('a visitor who is not signed in', () => {
   it('can create one with every field at its limit', () =>
     assertSucceeds(setDoc(at(visitor, NEW_ID), record({
       parentName: 'p'.repeat(LIMITS.parentName), learnerName: 'l'.repeat(LIMITS.learnerName),
-      school: 's'.repeat(LIMITS.school), note: 'n'.repeat(LIMITS.note),
+      school: 's'.repeat(LIMITS.school), note: 'n'.repeat(NOTE),
     }))));
   it('cannot read one', () => assertFails(getDoc(at(visitor))));
   it('cannot list them', () => assertFails(getDocs(collection(visitor, 'registrations'))));
@@ -80,7 +81,7 @@ describe('an invalid registration is refused', () => {
     ['a long parent name', { parentName: 'x'.repeat(LIMITS.parentName + 1) }],
     ['a long learner name', { learnerName: 'x'.repeat(LIMITS.learnerName + 1) }],
     ['a long school', { school: 'x'.repeat(LIMITS.school + 1) }],
-    ['a long note', { note: 'x'.repeat(LIMITS.note + 1) }],
+    ['a long note', { note: 'x'.repeat(NOTE + 1) }],
     ['a bad phone number', { phone: '0820000000' }],
     ['another grade', { grade: 10 }],
     ['grade as text', { grade: '12' }],
@@ -107,6 +108,58 @@ describe('the admin', () => {
   });
   it('can delete one', () => assertSucceeds(deleteDoc(at(admin))));
   it('cannot add admins from the website', () => assertFails(setDoc(doc(admin, 'admins', 'other'), { name: 'x' })));
+});
+
+describe('running the programme', () => {
+  const closed = ['learners', 'invoices', 'payments', 'attendance', 'checkins', 'settings'];
+  const seed = (path, data) => env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), path), data));
+
+  it.each(closed)('%s are closed to visitors and other accounts', async (name) => {
+    await seed(`${name}/x`, { a: 1 });
+    for (const db of [visitor, stranger]) {
+      await assertFails(getDoc(doc(db, name, 'x')));
+      await assertFails(getDocs(collection(db, name)));
+      await assertFails(setDoc(doc(db, name, 'y'), { cancelled: false, createdAt: serverTimestamp() }));
+      await assertFails(updateDoc(doc(db, name, 'x'), { a: 2 }));
+      await assertFails(deleteDoc(doc(db, name, 'x')));
+    }
+  });
+  it.each(['learners', 'invoices', 'attendance', 'settings'])('the admin can run %s', async (name) => {
+    await assertSucceeds(setDoc(doc(admin, name, 'x'), { a: 1 }));
+    await assertSucceeds(updateDoc(doc(admin, name, 'x'), { a: 2 }));
+    await assertSucceeds(getDocs(collection(admin, name)));
+    await assertSucceeds(deleteDoc(doc(admin, name, 'x')));
+  });
+  it('a payment can be cancelled but never edited or brought back', async () => {
+    const at = doc(admin, 'payments', 'p');
+    await assertFails(setDoc(at, { amount: 550, cancelled: false, createdAt: Timestamp.fromMillis(0) }));
+    await assertSucceeds(setDoc(at, { amount: 550, cancelled: false, createdAt: serverTimestamp() }));
+    await assertFails(updateDoc(at, { amount: 1 }));
+    await assertFails(updateDoc(at, { cancelled: true, cancelledAt: serverTimestamp(), amount: 1 }));
+    await assertSucceeds(updateDoc(at, { cancelled: true, cancelledAt: serverTimestamp() }));
+    await assertFails(updateDoc(at, { cancelled: false, cancelledAt: serverTimestamp() }));
+  });
+  it('a check-in keeps its real time and cannot be edited', async () => {
+    const at = doc(admin, 'checkins', 'c');
+    await assertFails(setDoc(at, { plan: 'x', createdAt: Timestamp.fromMillis(0) }));
+    await assertSucceeds(setDoc(at, { plan: 'x', createdAt: serverTimestamp() }));
+    await assertFails(updateDoc(at, { plan: 'y' }));
+    await assertSucceeds(getDoc(at));
+  });
+  it('a parent page opens with its link, and cannot be listed or changed', async () => {
+    await seed(`shared/${ID}`, { a: 1 });
+    await seed('shared/short', { a: 1 });
+    for (const db of [visitor, stranger]) {
+      await assertSucceeds(getDoc(doc(db, 'shared', ID)));
+      await assertFails(getDoc(doc(db, 'shared', 'short')));
+      await assertFails(getDocs(collection(db, 'shared')));
+      await assertFails(setDoc(doc(db, 'shared', NEW_ID), { a: 1 }));
+      await assertFails(updateDoc(doc(db, 'shared', ID), { a: 2 }));
+      await assertFails(deleteDoc(doc(db, 'shared', ID)));
+    }
+    await assertSucceeds(setDoc(doc(admin, 'shared', NEW_ID), { a: 1 }));
+    await assertSucceeds(deleteDoc(doc(admin, 'shared', ID)));
+  });
 });
 
 it('everything else in the database is closed', async () => {

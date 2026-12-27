@@ -4,9 +4,10 @@ Parent information and registration site for STEMHub Tutoring, Khayelitsha.
 
 | Page | What it is |
 | --- | --- |
-| `/` | Public page: schedule, fees, registration form |
+| `/` | Public page in English and isiXhosa: prices, class days, registration form |
 | `/privacy/` | Privacy notice |
-| `/admin/` | Sign-in-only list of registrations |
+| `/invoice/#…` | A parent's private page: what to pay, invoices, receipts, attendance |
+| `/admin/` | Sign-in only: registrations, learners, attendance, money, check-ins, stats |
 
 React and Firebase, built with Vite, hosted on GitHub Pages. Every push to `main` runs the tests and then deploys.
 
@@ -15,7 +16,11 @@ React and Firebase, built with Vite, hosted on GitHub Pages. Every push to `main
 Edit [`src/config/site.js`](src/config/site.js) and push. Nothing else needs to change.
 `null` shows as "to be confirmed". `confirmed: false` shows the value, marked "to be confirmed".
 
-This repository is public. Never put parent details, passwords or private planning notes in it.
+Words parents see are in [`src/lib/words.js`](src/lib/words.js), and WhatsApp messages in
+[`src/lib/messages.js`](src/lib/messages.js).
+
+This repository is public. Never put parent details, **bank details**, passwords or private planning notes in it.
+Bank details go in Settings on the admin page.
 
 ## First-time setup
 
@@ -42,6 +47,17 @@ Until steps 1 to 5 are done, the site shows everything except the form, which sa
 
 In GitHub, Settings > Pages > Source must be **GitHub Actions**.
 
+## How the records work
+
+- Accepting a registration makes a learner and a first invoice, and a private link for the parent.
+- Monthly invoices are made with one tap on the Money screen. Fees are due on `dueDay` in `site.js`.
+- A payment covers the oldest invoice first. It is never edited: cancel it and add it again, and both stay on record.
+- A missed payment can be split over the next two invoices, one catch-up at a time.
+- Check-ins cannot be edited, and carry the database server's time. The private note is never sent.
+- The parent's page is a copy with only what they need. It is updated in the same save as each change.
+  Anyone with the link can open it. "Replace their link" stops the old one.
+- "Delete everything" on a learner removes the registration, invoices, payments, check-ins, attendance and link.
+
 ## Working on it
 
 ```bash
@@ -55,7 +71,7 @@ npm run test:rules     # who may read and write what (needs Java 21)
 ## Privacy (POPIA)
 
 Built in: only the needed fields, no ID numbers, consent required and stored with a server timestamp and wording version,
-only the admin can read records, and a Delete button that removes a record permanently.
+only the admin can read records (parents see their own page through a private link), and a Delete button that removes a record permanently.
 
 Check these with a professional before sharing the link. This is not legal advice:
 
@@ -63,6 +79,8 @@ Check these with a professional before sharing the link. This is not legal advic
 - whether the consent wording is enough for children's information, and how to be sure the person is the parent or guardian;
 - whether the privacy notice covers everything section 18 requires, including Google processing the data and any transfer
   outside South Africa;
+- how long invoices and payment records must be kept for tax, before using "Delete everything";
+- whether check-in notes about how a child is doing need more than the consent on the form;
 - how long to keep records, including those of learners who do not join;
 - what to do, and whom to tell, if there is a data breach;
 - whether the tablet plan (deposit, instalments, ownership after 8 months) falls under the National Credit Act or the

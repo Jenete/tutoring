@@ -1,34 +1,3 @@
-import { site } from '../config/site.js';
-import { rand } from '../lib/fees.js';
-
-export default function Hero() {
-  return (
-    <header className="band sun hero">
-      <div className="in">
-        <nav aria-label="Main">
-          <b>{site.name}</b>
-          <a href="#about">About</a>
-          <a href="#schedule">Schedule</a>
-          <a href="#fees">Fees</a>
-          <a href="#after">After you join</a>
-          <a href="#register">Register</a>
-        </nav>
-        <div className="two">
-          <div className="txt">
-            <h1>Maths and Physical Sciences for Grade 11 and 12</h1>
-            <p>
-              After-school and Saturday classes in Khayelitsha. We start in {site.start.period}, from{' '}
-              {rand(site.fees.oneSubject)} a month.
-            </p>
-            <a className="btn" href="#register">Register a learner</a>
-          </div>
-          <Drawing />
-        </div>
-      </div>
-    </header>
-  );
-}
-
 const Drawing = () => (
   <svg viewBox="0 0 600 430" role="img" aria-label="A ball flies in a curve over the rooftops, with its speed and gravity marked as in a physics problem">
     <path d="M0 330C90 250 150 240 230 262S400 190 600 270V430H0Z" fill="var(--hill)" />
@@ -49,3 +18,5 @@ const Drawing = () => (
     <path d="M44 354H82V388H44ZM106 362H138V430H106ZM240 366H278V400H240ZM304 372H336V430H304ZM450 348H486V382H450ZM500 360H530V430H500Z" fill="var(--win)" />
   </svg>
 );
+
+export default Drawing;

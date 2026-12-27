@@ -10,11 +10,12 @@ export default defineConfig({
   base: './',
   build: {
     rolldownOptions: {
-      // Three real pages: GitHub Pages has no rewrites, and parents never download the admin code.
+      // Real pages: GitHub Pages has no rewrites, and parents never download the admin code.
       input: {
         main: page('index.html'),
         admin: page('admin/index.html'),
         privacy: page('privacy/index.html'),
+        invoice: page('invoice/index.html'),
       },
     },
   },

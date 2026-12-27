@@ -1,31 +1,24 @@
-// Everything about the programme that can change lives here: prices, dates, schedule, venue, contact.
+// Everything about the programme that can change lives here: prices, dates, schedule, contact.
+// { en, xh } = the same words in English and isiXhosa.
+// null or confirmed: false = not final. The site says "to be confirmed".
 //
-// null               = not decided yet. The site shows "to be confirmed".
-// confirmed: false   = shown on the site, but marked "to be confirmed". Change to true once it is final.
-//
-// This file is public (it is part of the website). Do not put private notes in it.
+// This file is public. Bank details do NOT go here: type them in Settings on the admin page.
 
 export const site = {
   name: 'STEMHub Tutoring',
   year: 2027,
-  area: 'Khayelitsha, Cape Town',
   tutor: 'Lukhaya',
-
-  // International format, digits only: 27 and then the number without its first 0.
-  // Online registration stays closed until this is filled in, because parents also need it
-  // to ask for their details to be corrected or deleted.
-  whatsappNumber: '27818465724',
-  venue: null,
+  degree: 'BSc Computer Science and Computer Engineering, UCT',
+  whatsappNumber: '27818465724', // 27 and then the number without its first 0
+  venue: null, // for example 'Harare Library, Khayelitsha'
 
   start: {
-    period: 'late January or early February 2027',
-    exactDate: null, // for example 'Monday 1 February 2027'
+    en: 'late January or early February 2027',
+    xh: 'ekupheleni kukaJanuwari okanye ekuqaleni kukaFebruwari 2027',
+    firstMonth: '2027-02', // the first month that can be invoiced
   },
 
-  payment: {
-    method: null, // for example 'EFT or cash'
-    monthlyDueDate: null, // for example 'the 1st of each month'
-  },
+  dueDay: 5, // monthly fees are due on this day
 
   fees: {
     oneSubject: 400,
@@ -37,42 +30,31 @@ export const site = {
     deposit: 350,
     monthly: 200,
     months: 8,
-    handOver: 'around 15 March 2027',
-    paymentsBeforeHandOver: 'two',
     oneSubjectConfirmed: false, // one subject with a tablet: R400 + R200 = R600 a month
-    // The site says "tablet orders are not open yet" until BOTH of these are filled in.
+    // Orders stay closed on the site until BOTH are decided.
     leavingPolicy: null, // what happens to the tablet and deposit if a learner leaves early
-    firstBatchNote: null, // what to tell parents about the first batch; '' = decided to say nothing
+    firstBatchNote: null, // what to tell parents about the first batch; '' = say nothing
   },
 
-  weekday: {
-    startTimes: { 12: null, 11: null }, // for example '16:00'
-    classes: {
-      12: [
-        { day: 'Monday', subject: 'Maths', length: '2 hours' },
-        { day: 'Wednesday', subject: 'Physical Sciences and Maths', length: '1 hour each' },
-      ],
-      11: [
-        { day: 'Tuesday', subject: 'Maths', length: '2 hours' },
-        { day: 'Thursday', subject: 'Physical Sciences and Maths', length: '1 hour each' },
-      ],
-    },
+  // day: 1 = Monday ... 6 = Saturday. subject: 'maths', 'science' or 'both'.
+  classes: {
+    12: [
+      { day: 1, subject: 'maths', hours: 2 },
+      { day: 3, subject: 'both', hours: 2 },
+      { day: 6, subject: 'science', time: '10:00 - 12:00' },
+    ],
+    11: [
+      { day: 2, subject: 'maths', hours: 2 },
+      { day: 4, subject: 'both', hours: 2 },
+      { day: 6, subject: 'science', time: '12:30 - 14:30' },
+    ],
   },
-
-  saturday: {
-    overall: 'About 10:00 to 15:00, both grades',
-    subject: 'Mostly Physical Sciences',
-    times: { 12: '10:00 to 12:00', 11: '12:30 to 14:30' },
-    confirmed: false,
-  },
+  classTimesConfirmed: false,
 
   registration: {
-    // Set to false to close registration, for example when classes are full.
-    open: true,
-    // If you change this wording, change the version too: each registration stores the version agreed to.
-    consentVersion: '2027-1',
-    consentText:
-      'I am the parent or guardian, and I agree that STEMHub may use these details to register my child and contact me about classes.',
+    open: true, // false = closed, for example when classes are full
+    // If the consent wording in src/lib/words.js changes, change this too.
+    consentVersion: '2027-2',
   },
 
   privacy: {

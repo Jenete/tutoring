@@ -46,6 +46,35 @@ service cloud.firestore {
       allow get: if request.auth != null && request.auth.uid == uid;
     }
 
+    // Running the programme: admin only.
+    match /learners/{id} { allow read, write: if isAdmin(); }
+    match /invoices/{id} { allow read, write: if isAdmin(); }
+    match /attendance/{id} { allow read, write: if isAdmin(); }
+    match /settings/{id} { allow read, write: if isAdmin(); }
+
+    // Payments are never edited. A mistake is cancelled, and stays on record.
+    match /payments/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.createdAt == request.time
+        && request.resource.data.cancelled == false;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cancelled', 'cancelledAt'])
+        && request.resource.data.cancelled == true
+        && request.resource.data.cancelledAt == request.time;
+    }
+
+    // Check-ins carry the server's time and cannot be changed afterwards, so they stand as a record.
+    match /checkins/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.createdAt == request.time;
+    }
+
+    // A parent's page. It opens only with its long random id, and the ids cannot be listed.
+    match /shared/{id} {
+      allow get: if id.matches('^[A-Za-z0-9]{20}$');
+      allow list, write: if isAdmin();
+    }
+
     // Everything else is closed by default.
   }
 }
