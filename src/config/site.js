@@ -13,8 +13,8 @@ export const site = {
   venue: null, // for example 'Harare Library, Khayelitsha'
 
   start: {
-    en: 'late January or early February 2027',
-    xh: 'ekupheleni kukaJanuwari okanye ekuqaleni kukaFebruwari 2027',
+    en: '27 January 2027',
+    xh: 'nge-27 Januwari 2027',
     firstMonth: '2027-02', // the first month that can be invoiced
   },
 

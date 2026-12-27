@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { site } from '../config/site.js';
 
 const en = {
-  h1: 'Maths and Science. Grade 11 and 12.', sub: `Khayelitsha. We start in ${site.start.en}.`, reg: 'Register',
+  h1: 'Maths and Science. Grade 11 and 12.', sub: `Khayelitsha. We start on ${site.start.en}.`, reg: 'Register',
   price: 'What you pay', month: 'every month', join: 'once, to join', tbc: 'to be confirmed',
   s1: '1 subject', s2: '2 subjects', t0: 'No tablet', t1: 'With a tablet',
   tablet: 'Tablet: {0} deposit, then {1} a month for {2} months. Then it is yours.', closed: 'Orders are not open yet. Please do not pay a deposit.',
