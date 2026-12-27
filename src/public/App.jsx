@@ -85,7 +85,13 @@ export default function App() {
               {[1, 2].map((n) => <div key={n}><span>{fill(t.monthN, n)}</span><strong>{rand(fee + half)}</strong></div>)}
             </div>
           </div>
-          <div><h2>{t.tutor}</h2><p className="lead">{site.tutor}</p><p>{site.degree}</p></div>
+          <div>
+            <h2>{t.tutor}</h2>
+            <div className="tutor">
+              <img src="tutor.jpg" width="640" height="800" alt={site.tutor} loading="lazy" />
+              <div><p className="lead"><strong>{site.tutor}</strong></p><p>{site.degree}</p></div>
+            </div>
+          </div>
         </div></section>
 
         <Register choice={choice} choose={choose} t={t} />
